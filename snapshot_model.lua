@@ -10,7 +10,6 @@ snapshot_model.apps.data = {}
 snapshot_model.table = {}
 
 function snapshot_model.init(addr)
-    print(addr)
     ghost.init(host_rootfs.proot,addr)    
     apt.init(ghost)
 end

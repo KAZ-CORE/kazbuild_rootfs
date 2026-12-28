@@ -1,8 +1,8 @@
 local host = require('host')
 local host_rootfs = require('host_rootfs')
 local ghost = require('ghost')
-local apt = require('apt')
 local std = require('std')
+local snapshot_model = require('snapshot_model')
 
 local debootstrap = require('debootstap')
 
@@ -10,11 +10,12 @@ local debootstrap = require('debootstap')
 local path_rootfs = "test_rootfs"
 
 local result = host.shell(
-    "find " .. std.quote(path_rootfs) .. " >/dev/null 2>&1"
-    ,'r'
+    "test -d " .. std.quote(path_rootfs),
+    'r'
 )
 
 if result == nil then
+    print("Making new rootfs..")
     debootstrap.run(
         "amd64",
         "main",
@@ -27,10 +28,17 @@ if result == nil then
     )
 end
 
-host_rootfs.chroot.init(path_rootfs)
-host_rootfs.chroot.exec(nil,"bash",'w')
-ghost.init(host_rootfs.chroot.exec, path_rootfs)
-host_rootfs.chroot.exit()
-apt.init(ghost)
 
-apt.install("nano",'w')
+snapshot_model.init(path_rootfs)
+
+local table_apps = snapshot_model.table.create(
+    {
+        {"apt", "nano"},
+        {"apt" ,"fastfetch"}
+    }
+)
+
+snapshot_model.apps.run(
+    table_apps,
+    path_rootfs
+)
