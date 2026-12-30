@@ -10,8 +10,14 @@ snapshot_model.apps.data = {}
 snapshot_model.table = {}
 
 function snapshot_model.init(addr)
-    ghost.init(host_rootfs.proot,addr)    
+    host_rootfs.chroot.init(addr)
+    ghost.init(host_rootfs.chroot.exec,addr)    
     apt.init(ghost)
+end
+
+
+function snapshot_model.apps.exit()
+    host_rootfs.chroot.exit()
 end
 
 function snapshot_model.table.create(elements)
@@ -88,7 +94,6 @@ function snapshot_model.apps.run(table_apps, path_rootfs)
 
     std.data_store(snapshot_model.apps.data.path_metadata, snapshot_model.apps.data)
 end
-
 
 function find_match(table, value)
     for _, e in ipairs(table) do

@@ -42,6 +42,10 @@ function apt.update(mode)
 	apt.ghost.shell("apt update", mode)
 end
 
+function apt.clean(mode)
+    apt.ghost.shell("apt clean", mode)
+end
+
 function apt.upgrade(mode)
     apt.ghost.shell("apt upgrade", mode)
 end
