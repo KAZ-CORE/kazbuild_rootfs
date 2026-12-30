@@ -35,14 +35,18 @@ host_rootfs.chroot.data = {}
 
 function host_rootfs.chroot.init(addr)
 
-    host_rootfs.chroot.data.path_root = std.quote(addr)
-    
     if not host.is_root() then
-        print ("Root privileges are required")
-        return false,nil
+        print("Root privileges are required")
+        return false, nil
     end
 
-    host_rootfs.chroot.exit()
+    local success, result = host_rootfs.chroot.exit()
+
+    if not success then
+        return false, result
+    end
+
+    host_rootfs.chroot.data.path_root = std.quote(addr)
 
     return host.shell(
         "mount -t proc proc " .. host_rootfs.chroot.data.path_root .. "/proc && " ..
@@ -64,14 +68,13 @@ function host_rootfs.chroot.exit()
     local root = host_rootfs.chroot.data.path_root
 
     if not root then
-        print("Chroot is not initialized")
-        return false, nil
+        return true
     end
 
     return host.shell(
-        "umount -R " .. root .. "/dev 2>/dev/null; " ..
-        "umount -R " .. root .. "/sys 2>/dev/null; " ..
-        "umount " .. root .. "/proc 2>/dev/null",
+        "if mountpoint -q " .. root .. "/dev; then umount -R " .. root .. "/dev || exit 1; fi; " ..
+        "if mountpoint -q " .. root .. "/sys; then umount -R " .. root .. "/sys || exit 1; fi; " ..
+        "if mountpoint -q " .. root .. "/proc; then umount -R " .. root .. "/proc || exit 1; fi",
         'r'
     )
 end
