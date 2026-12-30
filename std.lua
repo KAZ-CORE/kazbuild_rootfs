@@ -6,11 +6,27 @@ end
 
 function std.data_store(pathfile, data)
 
-    local file = io.open(pathfile, "w")
+    local file, err = io.open(pathfile, "w")
 
-    file:write("return " .. require("serpent").block(data))
+    if not file then
+        error(
+            "Cannot open " .. pathfile .. ": " .. tostring(err),
+            2
+        )
+    end
+
+    local ok, write_err = file:write(
+        "return " .. require("serpent").block(data)
+    )
+
+    if not ok then
+        file:close()
+        error(write_err, 2)
+    end
+
     file:close()
 
+    return true
 end
 
 function insert(data, value, capacity)
